@@ -12,11 +12,11 @@ require (
 	github.com/pkg/sftp v1.13.11
 	github.com/scaleway/scaleway-sdk-go v1.0.0-beta.36
 	golang.org/x/crypto v0.54.0
-	golang.org/x/sys v0.47.0
+	golang.org/x/sys v0.49.0
 	google.golang.org/grpc v1.82.1
 	google.golang.org/protobuf v1.36.11
 	k8s.io/klog/v2 v2.140.0
-	k8s.io/mount-utils v0.36.2
+	k8s.io/mount-utils v0.37.4
 	k8s.io/utils v0.0.0-20260707023825-cf1189d6abe3
 	oya.to/namedlocker v1.0.0
 )
