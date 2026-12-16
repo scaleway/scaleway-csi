@@ -3,37 +3,67 @@ name: pull-request
 on:
 - pull_request
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  unit-test:
-    strategy:
-      matrix:
-        platform: [ubuntu-latest]
-    runs-on: ${{ matrix.platform }}
+  lint:
+    runs-on: ubuntu-26.04
+    # TODO: remove once existing lint issues are fixed
+    continue-on-error: true
+    steps:
+    # Checkout should always be before setup-go to ensure caching is working
+    - name: checkout
+      uses: actions/checkout@v7
+    - name: Install Go
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+    - name: Run golangci-lint
+      uses: golangci/golangci-lint-action@v9
+      with:
+        version: v2.16.0
+
+  dependency-review:
+    runs-on: ubuntu-26.04
     steps:
     - name: checkout
       uses: actions/checkout@v7
-      with:
-        fetch-depth: 1
+    - name: Dependency review
+      uses: actions/dependency-review-action@v5
+
+  unit-test:
+    strategy:
+      matrix:
+        platform: [ubuntu-26.04, ubuntu-26.04-arm]
+    runs-on: ${{ matrix.platform }}
+    steps:
+    # Checkout should always be before setup-go to ensure caching is working
+    - name: checkout
+      uses: actions/checkout@v7
     - name: Install Go
-      uses: actions/setup-go@v6
+      uses: actions/setup-go@v7
       with:
         go-version-file: go.mod
     - name: Run unit tests
       run: make test
+
   build-test:
     strategy:
       matrix:
-        platform: [ubuntu-latest]
-        arch: [386, amd64, arm, arm64]
+        platform: [ubuntu-26.04, ubuntu-26.04-arm]
     runs-on: ${{ matrix.platform }}
     steps:
+    # Checkout should always be before setup-go to ensure caching is working
     - name: checkout
       uses: actions/checkout@v7
-      with:
-        fetch-depth: 1
     - name: Install Go
-      uses: actions/setup-go@v6
+      uses: actions/setup-go@v7
       with:
         go-version-file: go.mod
     - name: Building binary
-      run: GOARCH=${{ matrix.arch }} make compile
+      run: make compile

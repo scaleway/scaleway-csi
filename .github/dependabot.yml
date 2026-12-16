@@ -14,6 +14,11 @@ updates:
       timezone: "Europe/Paris"
     commit-message:
       prefix: "chore"
+    groups:
+      k8s:
+        patterns:
+        - "k8s.io/*"
+        - "sigs.k8s.io/*"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -29,6 +34,6 @@ updates:
       interval: "weekly"
       day: "monday"
       time: "10:00"
-      timezone: "Europe/Paris"  
+      timezone: "Europe/Paris"
     commit-message:
       prefix: "chore"

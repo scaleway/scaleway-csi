@@ -1,0 +1,4 @@
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/scaleway/scaleway-csi/security/policy
+    about: Please do not open an issue for security problems, follow our security policy instead.
