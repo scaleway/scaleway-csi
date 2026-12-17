@@ -46,7 +46,6 @@ var _ = Describe("Sanity", func() {
 			DynamicIPRequired: scw.BoolPtr(true),
 			Image:             &image.ID,
 			CommercialType:    instanceCommercialType,
-			RoutedIPEnabled:   scw.BoolPtr(true),
 			Tags:              []string{"AUTHORIZED_KEY=" + strings.ReplaceAll(sshPublicKey, " ", "_")},
 		}, scw.WithContext(ctx))
 		Expect(err).NotTo(HaveOccurred())
@@ -259,7 +258,7 @@ func (s *sshClient) RunCmd(ctx context.Context, cmd string, env map[string]strin
 			envString.WriteString(" ")
 		}
 
-		envString.WriteString(fmt.Sprintf("%s=%s", k, v))
+		fmt.Fprintf(&envString, "%s=%s", k, v)
 	}
 
 	result := make(chan sshResult)

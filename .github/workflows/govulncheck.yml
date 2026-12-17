@@ -17,8 +17,6 @@ concurrency:
 jobs:
   govulncheck:
     runs-on: ubuntu-26.04
-    # TODO: remove once existing vulnerabilities are fixed
-    continue-on-error: true
     steps:
       - name: Run govulncheck
         uses: golang/govulncheck-action@v1

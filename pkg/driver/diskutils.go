@@ -22,6 +22,7 @@ const (
 	diskSCWPrefix        = "scsi-0SCW_sbs_volume-"
 	diskLuksMapperPrefix = "scw-luks-"
 	diskLuksMapperPath   = "/dev/mapper/"
+	procMountInfoPath    = "/proc/self/mountinfo"
 
 	defaultFSType = "ext4"
 )
@@ -45,6 +46,10 @@ type DiskUtils interface {
 
 	// IsMounted returns true is `devicePath` has a device mounted.
 	IsMounted(targetPath string) bool
+
+	// GetMountRefs returns the paths where `sourcePath` is bind mounted. `sourcePath`
+	// is a block device if `block` is true, otherwise it is a mount point.
+	GetMountRefs(sourcePath string, block bool) ([]string, error)
 
 	// GetStatfs return the statfs struct for the given path.
 	GetStatfs(path string) (*unix.Statfs_t, error)
@@ -249,6 +254,38 @@ func (d *diskUtils) IsMounted(targetPath string) bool {
 	}
 
 	return !notMnt
+}
+
+func (d *diskUtils) GetMountRefs(sourcePath string, block bool) ([]string, error) {
+	if !block {
+		refs, err := d.kMounter.GetMountRefs(sourcePath)
+		if err != nil {
+			return nil, fmt.Errorf("failed to get mount references: %w", err)
+		}
+
+		return refs, nil
+	}
+
+	// A block device bind mount appears in mountinfo as a devtmpfs mount whose
+	// root is the device path relative to /dev.
+	realPath, err := filepath.EvalSymlinks(sourcePath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get real path: %w", err)
+	}
+
+	mountInfos, err := kmount.ParseMountInfo(procMountInfoPath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse mountinfo: %w", err)
+	}
+
+	var refs []string
+	for _, mi := range mountInfos {
+		if mi.FsType == "devtmpfs" && mi.Root == strings.TrimPrefix(realPath, "/dev") {
+			refs = append(refs, mi.MountPoint)
+		}
+	}
+
+	return refs, nil
 }
 
 func (d *diskUtils) IsBlockDevice(path string) (bool, error) {

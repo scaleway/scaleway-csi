@@ -301,6 +301,18 @@ func (d *nodeService) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 		mountOptions = append(mountOptions, req.GetVolumeCapability().GetMount().GetMountFlags()...)
 	}
 
+	if volumeCapability.GetAccessMode().GetMode() == csi.VolumeCapability_AccessMode_SINGLE_NODE_SINGLE_WRITER {
+		refs, err := d.diskUtils.GetMountRefs(sourcePath, block)
+		if err != nil {
+			return nil, status.Errorf(codes.Internal, "error getting mount references of %s: %s", sourcePath, err.Error())
+		}
+		for _, ref := range refs {
+			if ref != targetPath {
+				return nil, status.Errorf(codes.FailedPrecondition, "volume with ID %s is already published at %s with single node single writer access mode", volumeID, ref)
+			}
+		}
+	}
+
 	if req.GetReadonly() {
 		mountOptions = append(mountOptions, "ro")
 	}
