@@ -10,13 +10,13 @@ require (
 	github.com/onsi/ginkgo/v2 v2.38.0
 	github.com/onsi/gomega v1.45.1
 	github.com/pkg/sftp v1.13.13
-	github.com/scaleway/scaleway-sdk-go v1.43.0
+	github.com/scaleway/scaleway-sdk-go v1.44.0
 	golang.org/x/crypto v0.62.0
 	golang.org/x/sys v0.51.0
 	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
 	k8s.io/klog/v2 v2.140.0
-	k8s.io/mount-utils v0.37.4
+	k8s.io/mount-utils v0.38.0
 	k8s.io/utils v0.0.0-20261209134722-0fdc4ec4e9cd
 	oya.to/namedlocker v1.0.0
 )
