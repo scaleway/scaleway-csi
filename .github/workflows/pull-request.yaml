@@ -13,8 +13,6 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-26.04
-    # TODO: remove once existing lint issues are fixed
-    continue-on-error: true
     steps:
     # Checkout should always be before setup-go to ensure caching is working
     - name: checkout

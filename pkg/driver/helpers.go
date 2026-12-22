@@ -247,7 +247,7 @@ const secretsField = "Secrets"
 
 // stripSecretFromReq returns a CSI request as a string after stripping all secrets.
 func stripSecretFromReq(req any) string {
-	ret := "{"
+	var fields []string
 
 	// Try to dereference pointer if needed.
 	reqValue := reflect.ValueOf(req)
@@ -279,16 +279,11 @@ func stripSecretFromReq(req any) string {
 				valueToPrint += "]"
 			}
 
-			ret += fmt.Sprintf("%s:%s", field.Name, valueToPrint)
-			if i != reqValue.NumField()-1 {
-				ret += " "
-			}
+			fields = append(fields, fmt.Sprintf("%s:%s", field.Name, valueToPrint))
 		}
 	}
 
-	ret += "}"
-
-	return ret
+	return "{" + strings.Join(fields, " ") + "}"
 }
 
 // getOrCreateVolume gets a volume by name or creates it if it does not exist.
@@ -378,7 +373,7 @@ func parseCreateVolumeParams(params map[string]string) (*uint32, bool, error) {
 			encrypted = encryptedValue
 
 		case volumeIOPSKey:
-			iops, err := strconv.ParseUint(value, 10, 0)
+			iops, err := strconv.ParseUint(value, 10, 32)
 			if err != nil {
 				return nil, false, fmt.Errorf("invalid value (%s) for parameter %s: %s", value, key, err)
 			}
@@ -466,7 +461,7 @@ func parseStartingToken(token string) (uint32, error) {
 		return 0, nil
 	}
 
-	start, err := strconv.ParseUint(token, 10, 0)
+	start, err := strconv.ParseUint(token, 10, 32)
 	if err != nil {
 		return 0, fmt.Errorf("failed to parse token into a number: %w", err)
 	}

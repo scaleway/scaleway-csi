@@ -86,6 +86,15 @@ func (f *fakeDiskUtils) Unmount(target string) error {
 		return fmt.Errorf("failed to unmount target: %w", err)
 	}
 
+	f.mux.Lock()
+	defer f.mux.Unlock()
+
+	// Forget mounts on target, attached devices are added back unmounted.
+	maps.DeleteFunc(f.devices, func(_ string, mp *mountpoint) bool {
+		return mp.targetPath == target
+	})
+	f.refreshDevices()
+
 	return nil
 }
 
@@ -140,6 +149,19 @@ func (f *fakeDiskUtils) GetDevicePath(volumeID string) (string, error) {
 	}
 
 	return "", os.ErrNotExist
+}
+
+func (f *fakeDiskUtils) GetMountRefs(sourcePath string, block bool) ([]string, error) {
+	f.mux.Lock()
+	defer f.mux.Unlock()
+
+	f.refreshDevices()
+
+	if mp, ok := f.devices[sourcePath]; ok && mp.targetPath != "" {
+		return []string{mp.targetPath}, nil
+	}
+
+	return nil, nil
 }
 
 func (f *fakeDiskUtils) IsMounted(targetPath string) bool {
