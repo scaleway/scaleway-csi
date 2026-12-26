@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"strings"
 
 	"github.com/container-storage-interface/spec/lib/go/csi"
@@ -193,10 +192,6 @@ func (d *nodeService) NodeUnstageVolume(ctx context.Context, req *csi.NodeUnstag
 			return nil, status.Errorf(codes.NotFound, "volume with ID %s not found", volumeID)
 		}
 		return nil, status.Errorf(codes.Internal, "error getting device path for volume with ID %s: %s", volumeID, err.Error())
-	}
-
-	if _, err := os.Stat(stagingTargetPath); errors.Is(err, fs.ErrNotExist) {
-		return nil, status.Errorf(codes.NotFound, "volume with ID %s not found on node", volumeID)
 	}
 
 	if d.diskUtils.IsMounted(stagingTargetPath) {
